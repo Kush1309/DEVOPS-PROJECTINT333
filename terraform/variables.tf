@@ -19,3 +19,14 @@ variable "key_name" {
   type        = string
   default     = "puppet-key"
 }
+
+variable "instance_count" {
+  description = "Number of EC2 instances to provision"
+  type        = number
+  default     = 2
+
+  validation {
+    condition     = var.instance_count >= 1 && var.instance_count <= 5 && floor(var.instance_count) == var.instance_count
+    error_message = "instance_count must be a whole number from 1 to 5."
+  }
+}

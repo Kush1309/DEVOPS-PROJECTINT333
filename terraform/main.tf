@@ -91,13 +91,23 @@ resource "aws_security_group" "puppet_sg" {
 # ----------------------------------------------------------
 # EC2 Instance — Ubuntu 22.04 LTS (t3.micro, Free Tier)
 # ----------------------------------------------------------
+moved {
+  from = aws_instance.puppet_node
+  to   = aws_instance.puppet_node[0]
+}
+
 resource "aws_instance" "puppet_node" {
+  count                       = var.instance_count
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = var.instance_type
   key_name                    = var.key_name
   vpc_security_group_ids      = [aws_security_group.puppet_sg.id]
   associate_public_ip_address = true
   user_data_replace_on_change = true
+
+  lifecycle {
+    ignore_changes = [ami]
+  }
 
   # Bootstrap script: installs Puppet agent and applies the manifest
   user_data = <<-EOF
@@ -186,7 +196,7 @@ echo "Provisioning complete!"
 EOF
 
   tags = {
-    Name    = "puppet-apache-node"
+    Name    = "puppet-apache-node-${count.index + 1}"
     Project = "INT333-DevOps"
     Author  = "Kushagra-RollNo63"
   }

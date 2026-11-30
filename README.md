@@ -57,6 +57,18 @@ devops-project/
 
 ## Deployment Steps
 
+### Local Dashboard AWS Controls
+Start the local control server from the project root:
+```powershell
+python control_server.py
+```
+Open `http://127.0.0.1:8080/`. The AWS Control panel accepts commands such as
+`create 2 instances and install Apache`, `status`, `start instance`, and
+`stop instance`. Instance counts are limited to 1-5 per request; each new
+Ubuntu instance bootstraps Puppet and Apache. The Start/Stop buttons control
+all project instances. AWS credentials must already be configured on this
+machine; keep the control server bound to localhost.
+
 ### 1. Initialize Terraform
 ```bash
 cd terraform
